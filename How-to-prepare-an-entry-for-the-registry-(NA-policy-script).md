@@ -1,14 +1,16 @@
 ## Pre-Requisites
 
-To register native token mappings, it is recommended to have pre-existing knowledge about Cardano native assets. Start by reading through the [developer guide on Native Assets](https://docs.cardano.org/en/latest/native-tokens/learn-about-native-tokens.html).    
+To register native token mappings, it is recommended to have pre-existing knowledge about Cardano native assets. Start by reading through the [developer guide on Native Assets](https://docs.cardano.org/en/latest/native-tokens/learn-about-native-tokens.html).
 
-After creating a Cardano native asset you will need the following to proceed with the steps to generate a mapping for the registry:     
+After creating a Cardano native asset you will need the following to proceed with the steps to generate a mapping for the registry:
 
-- The monetary policy script for your native asset.
+- The monetary policy script for your native asset (optional for Plutus Smart-Contracts).
 - The assetName associated with the monetary policy script.
 - The policyId of the monetary policy script.
 - The private key/s used to define your asset policy.
 - Install `offchain-metadata-tools` (see [offchain-metadata-tools](https://github.com/input-output-hk/offchain-metadata-tools)).
+
+With Plutus Smart-Contracts the policy script is optional, instead of being a hash of the `policy.json` monetary policy script policyId is defined to be the hash (blake2b-224) of the serialized Plutus script itself.
 
 ## Step 1: Generate the 'subject'
 
@@ -24,7 +26,7 @@ For this example, we will consider the following native asset:
 $ echo -n "myassetname" | xxd -ps
 6d7961737365746e616d65
 ```
-- Concatenate the policyId with the base16-encoded assetName to obtain the 'subject' for your entry: 
+- Concatenate the policyId with the base16-encoded assetName to obtain the 'subject' for your entry:
 
 `baa836fef09cb35e180fce4b55ded152907af1e2c840ed5218776f2f6d7961737365746e616d65`
 
@@ -37,7 +39,9 @@ token-metadata-creator entry --init baa836fef09cb35e180fce4b55ded152907af1e2c840
 ```
 This creates a draft JSON file named after your subject.
 
-## Step 3: Add required fields 
+## Step 3: Add required fields
+
+Plutus Smart-Contracts may not be linked to signing keys in which case `--policy` flag is not required.
 
 ```console
 token-metadata-creator entry baa836fef09cb35e180fce4b55ded152907af1e2c840ed5218776f2f6d7961737365746e616d65 \
@@ -47,19 +51,19 @@ token-metadata-creator entry baa836fef09cb35e180fce4b55ded152907af1e2c840ed52187
 ```
 Where `policy.json` is the monetary policy script file that hashes to the policyId.
 
-## Step 4: Add optional fields 
+## Step 4: Add optional fields
 
 ```console
 token-metadata-creator entry baa836fef09cb35e180fce4b55ded152907af1e2c840ed5218776f2f6d7961737365746e616d65 \
   --ticker "TKN" \
   --url "https://finalfantasy.fandom.com/wiki/Gil" \
   --logo "icon.png" \
-  --decimals 4         
+  --decimals 4
 ```
 
 ## Step 5: Sign your metadata
 
-Each metadata item must be signed with the key/s used to define your asset policy. For this example we assume only a single signing key is required to validate the monetary policy script and that all metadata fields will be signed at once with the signing key file. Please refer to [offchain-metadata-tools](https://github.com/input-output-hk/offchain-metadata-tools) for more granular options.
+Each metadata item must be signed with the key/s used to define your asset policy if one is available. For this example we assume only a single signing key is required to validate the monetary policy script and that all metadata fields will be signed at once with the signing key file. Please refer to [offchain-metadata-tools](https://github.com/input-output-hk/offchain-metadata-tools) for more granular options.
 
 ```console
 token-metadata-creator entry baa836fef09cb35e180fce4b55ded152907af1e2c840ed5218776f2f6d7961737365746e616d65 -a policy.skey
@@ -73,4 +77,3 @@ This will run some additional validations on your submission and check that it i
 token-metadata-creator entry baa836fef09cb35e180fce4b55ded152907af1e2c840ed5218776f2f6d7961737365746e616d65 --finalize
 ```
 Your finalized metadata file is now ready to submit to the [cardano-token-registry](https://github.com/cardano-foundation/cardano-token-registry). Follow [these steps](How-to-submit-an-entry-to-the-registry) to proceed with the submission.
-
